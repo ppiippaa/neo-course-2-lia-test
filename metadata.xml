@@ -5,7 +5,7 @@
     <metadataSchema>ADL SCORM 2004 4th Edition</metadataSchema>
     <identifier>
       <catalog>URI</catalog>
-      <entry>KE.Shoptet.ShoptetNEOSupportTraining.9302b1b1-0e2e-495a-a481-347e36d27b4f</entry>
+      <entry>KE.Shoptet.ShoptetNEOSupportTraining.67c26613-ed0d-471d-8ab9-71f9d1694cb9</entry>
     </identifier>
     <language>en</language>
     <contribute>
@@ -20,14 +20,14 @@ ORG:Shoptet
 END:VCARD  ]]></entity>
       <date>
         <dateTime>2026-12-03</dateTime>
-        <description language="en"><![CDATA[1796289488795]]></description>
+        <description language="en"><![CDATA[1796296697263]]></description>
       </date>
     </contribute>
   </metametadata>
   <general>
     <identifier>
       <catalog>URI</catalog>
-      <entry>KE.Shoptet.ShoptetNEOSupportTraining.9302b1b1-0e2e-495a-a481-347e36d27b4f</entry>
+      <entry>KE.Shoptet.ShoptetNEOSupportTraining.67c26613-ed0d-471d-8ab9-71f9d1694cb9</entry>
     </identifier>
     <title>
       <string language="en"><![CDATA[pkg]]></string>
@@ -61,7 +61,7 @@ ORG:Shoptet
 END:VCARD  ]]></entity>
       <date>
         <dateTime>2026-12-03</dateTime>
-        <description language="en"><![CDATA[1796289488795]]></description>
+        <description language="en"><![CDATA[1796296697263]]></description>
       </date>
     </contribute>
     <contribute>
@@ -76,7 +76,7 @@ ORG:Shoptet
 END:VCARD  ]]></entity>
       <date>
         <dateTime>2026-12-03</dateTime>
-        <description language="en"><![CDATA[1796289488795]]></description>
+        <description language="en"><![CDATA[1796296697263]]></description>
       </date>
     </contribute>
     <contribute>
@@ -92,7 +92,7 @@ ORG:Shoptet
 END:VCARD  ]]></entity>
       <date>
         <dateTime>2026-12-03</dateTime>
-        <description language="en"><![CDATA[1796289488795]]></description>
+        <description language="en"><![CDATA[1796296697263]]></description>
       </date>
     </contribute>
     <contribute>
@@ -107,7 +107,7 @@ ORG:Shoptet
 END:VCARD  ]]></entity>
       <date>
         <dateTime>2026-12-03</dateTime>
-        <description language="en"><![CDATA[1796289488795]]></description>
+        <description language="en"><![CDATA[1796296697263]]></description>
       </date>
     </contribute>
   </lifeCycle>
@@ -115,7 +115,7 @@ END:VCARD  ]]></entity>
     <format>text/html</format>
     <format>application/x-javascript</format>
     <format>text/css</format>
-    <size>23644546</size>
+    <size>23645293</size>
     <location>start.html</location>
     <duration>
       <duration>PT0H0M0S</duration>
