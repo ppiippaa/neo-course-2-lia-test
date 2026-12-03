@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" style="height:100%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoptet NEO Support Training</title>
+  <link rel="stylesheet" href="https://res.cloudinary.com/shoptet/raw/upload/v1732634718/fonts/neue-haas-grotesk.css">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font-family: "Neue Haas Grotesk", Inter, Arial, sans-serif; color: #1d1e24; background: #fff; }
+    #picker { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 2rem; box-sizing: border-box; text-align: center; }
+    #picker img { width: 72px; height: 72px; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    p { margin: 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+    button { font: inherit; font-weight: 700; font-size: 1.1rem; padding: .9rem 2.2rem; min-width: 11rem; cursor: pointer;
+             background: #3b88ff; color: #1d1e24; border: 3px solid #3b88ff; border-radius: 6px; }
+    button:hover { background: #fff; }
+    button:focus-visible { outline: 3px solid #1d1e24; outline-offset: 3px; }
+    iframe { border: 0; width: 100%; height: 100%; display: block; }
+  </style>
+  <script>
+// Stand-in SCORM 2004 LMS for the LiaScript player, inlined into start.html by build-site.mjs.
+//
+// The LiaScript SCORM player looks for window.API_1484_11 in its parent window and writes score, completion, position
+// and saved state to it. This page is shown inside the SCOL-R launcher, so there is no real LMS here: this adapter
+// answers the player and passes the values on to the launcher with postMessage, which hands them to the LMS.
+//
+// Messages to the launcher: setCmi(element, value) for the whitelisted elements below, and requestState() once.
+// Message from the launcher: state({element: value, ...}), the values the LMS stored, so the learner resumes.
+// Opened outside a launcher (no ?scorm parameter), the adapter only keeps values in memory.
+(function () {
+  var MASTERY_SCALED = "0.8"; // replaced by the build, for example "0.8"
+  var FORWARD = {
+    "cmi.completion_status": true,
+    "cmi.success_status": true,
+    "cmi.score.raw": true,
+    "cmi.score.scaled": true,
+    "cmi.score.min": true,
+    "cmi.score.max": true,
+    "cmi.progress_measure": true,
+    "cmi.suspend_data": true,
+    "cmi.location": true,
+  };
+  // The player writes score 0 and progress 0 at launch. Those would show as a real score in the LMS, so they are
+  // held back until the learner has completed the course.
+  var HOLD_ZERO = { "cmi.score.raw": true, "cmi.score.scaled": true, "cmi.progress_measure": true };
+
+  var params = new URLSearchParams(window.location.search);
+  var lmsOrigin = params.get("lms_origin");
+  var launched = params.has("scorm") && !!lmsOrigin && window.parent !== window;
+
+  var values = {
+    "cmi.mode": "normal",
+    "cmi.credit": "credit",
+    "cmi.entry": "ab-initio",
+    "cmi.scaled_passing_score": MASTERY_SCALED,
+    "cmi.completion_status": "unknown",
+    "cmi.success_status": "unknown",
+  };
+
+  function send(fn, args) {
+    window.parent.postMessage({ function: fn, arguments: args }, lmsOrigin);
+  }
+
+  window.API_1484_11 = {
+    Initialize: function () { return "true"; },
+    Terminate: function () { return "true"; },
+    Commit: function () { return "true"; },
+    GetValue: function (element) {
+      return Object.prototype.hasOwnProperty.call(values, element) ? String(values[element]) : "";
+    },
+    SetValue: function (element, value) {
+      value = String(value);
+      // Completion is permanent in the LMS, so a later "incomplete" must not undo it.
+      if (element === "cmi.completion_status" && values[element] === "completed" && value !== "completed") return "true";
+      values[element] = value;
+      if (launched && FORWARD[element]) {
+        if (HOLD_ZERO[element] && Number(value) === 0 && values["cmi.completion_status"] !== "completed") return "true";
+        send("setCmi", [element, value]);
+      }
+      return "true";
+    },
+    GetLastError: function () { return "0"; },
+    GetErrorString: function () { return ""; },
+    GetDiagnostic: function () { return ""; },
+  };
+
+  // Resolves when the launcher has sent the stored values (or after 4 seconds, so a missing answer never blocks the course).
+  window.scormBridgeReady = new Promise(function (resolve) {
+    if (!launched) return resolve();
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      resolve();
+    }
+    window.addEventListener("message", function (e) {
+      if (e.source !== window.parent || e.origin !== lmsOrigin) return;
+      if (!e.data || e.data["function"] !== "state") return;
+      var state = (e.data.arguments && e.data.arguments[0]) || {};
+      Object.keys(state).forEach(function (element) { values[element] = state[element]; });
+      if (values["cmi.suspend_data"]) values["cmi.entry"] = "resume";
+      finish();
+    });
+    send("requestState", []);
+    setTimeout(finish, 4000);
+  });
+})();
+
+  </script>
+</head>
+<body>
+  <main id="picker">
+    <img src="img/shoptet-logo-sign.png" alt="">
+    <h1>Shoptet NEO Support Training</h1>
+    <p>Choose your language <span lang="cs">/ Vyberte jazyk</span></p>
+    <div class="row">
+      <button type="button" lang="en" data-file="course.md" aria-label="Start the course in English">English</button>
+      <button type="button" lang="cs" data-file="course-cs.md" aria-label="Spustit kurz v češtině">Čeština</button>
+    </div>
+  </main>
+  <script>
+    // Folder of this page, also when served as a bare folder URL
+    var folder = window.location.pathname.replace(/[^/]*$/, "");
+    document.querySelectorAll("button[data-file]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        // The player reads the stored values as soon as it starts, so it starts only after the launcher has answered.
+        window.scormBridgeReady.then(function () {
+          var f = document.createElement("iframe");
+          f.id = "lia-container";
+          f.title = "Course";
+          f.src = folder + "index.html?" + folder + b.getAttribute("data-file");
+          document.documentElement.lang = b.lang;
+          document.body.replaceChildren(f);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
