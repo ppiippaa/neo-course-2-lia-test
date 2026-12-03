@@ -312,8 +312,6 @@ hr {
 
 # Shoptet NEO Support Training
 
-<span style="color: red; font-weight: bold">A CHANGE HAS BEEN ADDED</span>
-
 > **Test course.** Three feature pages, grouped into three blocks.
 > Every page ends with a short knowledge check. These checks are not graded, so try them as often as you like.
 
