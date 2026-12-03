@@ -63,6 +63,54 @@
     window.parent.postMessage({ function: fn, arguments: args }, lmsOrigin);
   }
 
+  // The player writes score, progress, completion and success in the same instant. HiBob showed no score for that burst,
+  // although it showed a score the test page sent seconds before the status. So the score and progress go first, the
+  // completion and success follow STATUS_DELAY later, and the score is sent once more RESEND_DELAY after the status.
+  // The launcher commits 500 ms after its last message, so each stage reaches the LMS in its own commit.
+  var STATUS_DELAY = 2000;
+  var RESEND_DELAY = 2000;
+  var STATUS = { "cmi.completion_status": true, "cmi.success_status": true };
+  var SCORE = { "cmi.score.raw": true, "cmi.score.scaled": true };
+  var pendingStatus = {};
+  var lastScore = {};
+  var statusTimer = null;
+  var resendTimer = null;
+
+  function resendScore() {
+    resendTimer = null;
+    Object.keys(lastScore).forEach(function (element) { send("setCmi", [element, lastScore[element]]); });
+  }
+  function flushStatus() {
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    var sent = false;
+    ["cmi.completion_status", "cmi.success_status"].forEach(function (element) {
+      if (Object.prototype.hasOwnProperty.call(pendingStatus, element)) {
+        send("setCmi", [element, pendingStatus[element]]);
+        delete pendingStatus[element];
+        sent = true;
+      }
+    });
+    if (sent && Object.keys(lastScore).length) {
+      if (resendTimer) clearTimeout(resendTimer);
+      resendTimer = setTimeout(resendScore, RESEND_DELAY);
+    }
+  }
+  function forward(element, value) {
+    if (STATUS[element]) {
+      pendingStatus[element] = value;
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(flushStatus, STATUS_DELAY);
+      return;
+    }
+    if (SCORE[element]) lastScore[element] = value;
+    send("setCmi", [element, value]);
+  }
+  // A status still waiting when the lesson closes is sent at once.
+  if (launched) {
+    window.addEventListener("pagehide", flushStatus);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushStatus(); });
+  }
+
   window.API_1484_11 = {
     Initialize: function () { return "true"; },
     Terminate: function () { return "true"; },
@@ -77,7 +125,7 @@
       values[element] = value;
       if (launched && FORWARD[element]) {
         if (HOLD_ZERO[element] && Number(value) === 0 && values["cmi.completion_status"] !== "completed") return "true";
-        send("setCmi", [element, value]);
+        forward(element, value);
       }
       return "true";
     },
