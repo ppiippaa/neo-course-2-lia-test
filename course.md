@@ -14,6 +14,8 @@ comment:  Test course: three feature pages (discount coupons, delivery notes,
           knowledge check.
 
 @style
+/* Site build: no in-course language switcher */
+#lia-btn-translations, #lia-submenu-translations { display: none !important; }
 /* Shoptet brand: Blue 500 #3B88FF, Green 500 #00DB33, Orange 500 #FFBE0E, soft black #1D1E24.
    LiaScript colours are RGB triplets; :root:root:root beats every built-in theme class. */
 :root:root:root {
@@ -309,6 +311,8 @@ hr {
 -->
 
 # Shoptet NEO Support Training
+
+<span style="color: red; font-weight: bold">A CHANGE HAS BEEN ADDED</span>
 
 > **Test course.** Three feature pages, grouped into three blocks.
 > Every page ends with a short knowledge check. These checks are not graded, so try them as often as you like.
