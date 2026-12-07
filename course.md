@@ -97,8 +97,8 @@ html.lia-variant-dark .lia-slide__content .lia-code--inline { color: #ffffff; }
 
 /* Scenario pages: orange accent instead of blue. Any page containing .scenario-badge gets it. */
 .scenario-badge {
-  display: inline-block; margin-bottom: 1.6rem; padding: .4rem 1.4rem; border-radius: 99rem;
-  background: #ffbe0e; color: #1d1e24; font-weight: 700; font-size: 1.3rem;
+  display: inline-block; margin-bottom: 1.6rem; padding: .3em 1.1em; border-radius: 99rem;
+  background: #ffbe0e; color: #1d1e24; font-weight: 700; font-size: .87em;
   letter-spacing: .08em; text-transform: uppercase;
 }
 /* UI chrome (top-bar icons, language switcher, side-menu highlight) reads the same highlight colour: yellow on the whole
@@ -243,9 +243,9 @@ html:has(.scenario-badge) progress::-moz-progress-bar { background: #ffbe0e; }
 }
 .lia-slide__content:not(:has(.scenario-badge)) h5::before {
   content: counter(lesson-section);
-  flex: none; width: 3.2rem; height: 3.2rem; border-radius: 50%;
+  flex: none; width: 2em; height: 2em; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #3b88ff; color: #1d1e24; font-size: 1.6rem; font-weight: 700;
+  background: #3b88ff; color: #1d1e24; font-size: .46em; font-weight: 700;
 }
 
 /* All pages (graded scenario and ungraded feature checks): the "right answer" line under a question in dark green, like the red "not yet given" line (LiaScript uses .lia-quiz__feedback.text-success) */
@@ -277,18 +277,21 @@ html.lia-variant-dark .lia-slide__content .lia-quiz__feedback.text-error { color
 }
 .merchant-msg__meta {
   display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding-bottom: 1.2rem;
-  border-bottom: 1px solid rgba(128, 128, 128, .35); font-size: 1.4rem;
+  border-bottom: 1px solid rgba(128, 128, 128, .35); font-size: .93em;
 }
 .merchant-msg__avatar {
-  width: 3.6rem; height: 3.6rem; border-radius: 50%; flex: none;
+  width: 2.4em; height: 2.4em; border-radius: 50%; flex: none;
   display: flex; align-items: center; justify-content: center;
-  background: #ffbe0e; color: #1d1e24; font-weight: 700; font-size: 1.5rem;
+  background: #ffbe0e; color: #1d1e24; font-weight: 700; font-size: 1.07em;
 }
 .merchant-msg__name { font-weight: 700; }
 .merchant-msg__tag { opacity: .7; }
 .merchant-msg__bubble {
-  font-size: 1.6rem; line-height: 1.6;
+  font-size: 1.07em; line-height: 1.6;
 }
+
+/* Figure captions: LiaScript sets the fixed keyword "small", which ignores the text-size setting */
+.lia-slide__content figure figcaption { font-size: .87em; }
 
 /* "Linky" divider: three squares in the logo colours (orange, green, blue) */
 hr {
