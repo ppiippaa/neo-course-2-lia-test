@@ -13,6 +13,18 @@ comment:  Test course: three feature pages (discount coupons, delivery notes,
           order processing) converted from plain markdown, each with one
           knowledge check.
 
+@flipcard
+<label class="ie-flip"><input type="checkbox"><span class="ie-flip-in"><span class="ie-flip-face ie-flip-front">@0</span><span class="ie-flip-face ie-flip-back">@1</span></span></label>
+@end
+
+@tabs
+<div class="ie-tabs"><input type="radio" name="tabs-@0" id="tabs-@0-a" checked><label for="tabs-@0-a">@1</label><input type="radio" name="tabs-@0" id="tabs-@0-b"><label for="tabs-@0-b">@2</label><input type="radio" name="tabs-@0" id="tabs-@0-c"><label for="tabs-@0-c">@3</label><div class="ie-tab-panel">@4</div><div class="ie-tab-panel">@5</div><div class="ie-tab-panel">@6</div></div>
+@end
+
+@tip
+<span class="ie-tip" tabindex="0">@0<span class="ie-tip-text" role="tooltip">@1</span></span>
+@end
+
 @style
 /* Site build: no in-course language switcher */
 #lia-btn-translations, #lia-submenu-translations { display: none !important; }
@@ -298,6 +310,34 @@ hr {
   border: 0; height: 14px; margin: 2rem 0 1rem;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='74' height='14' viewBox='0 0 74 14'><rect width='14' height='14' fill='%23FFBE0E'/><rect x='20' width='14' height='14' fill='%2300DB33'/><rect x='40' width='14' height='14' fill='%233B88FF'/></svg>") no-repeat left center;
 }
+
+/* Interactive elements (style gallery). Sizes are in em so they follow the text size setting. */
+.ie-flip { display: block; position: relative; max-width: 22em; margin: 1em 0; cursor: pointer; perspective: 800px; }
+.ie-flip input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+.ie-flip-in { display: grid; min-height: 8em; transition: transform 0.5s; transform-style: preserve-3d; }
+.ie-flip-face { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 1em; text-align: center; border: 2px solid #3b88ff; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ie-flip-front { background: #e8f0ff; color: #12233f; font-weight: 700; }
+.ie-flip-back { background: #eef0f3; color: #1d1e24; border-color: #4b5160; transform: rotateY(180deg); }
+.ie-flip input:checked + .ie-flip-in { transform: rotateY(180deg); }
+.ie-flip input:focus-visible + .ie-flip-in { outline: 3px solid #1a56c4; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ie-flip-in { transition: none; }
+}
+
+.ie-tabs { display: flex; flex-wrap: wrap; margin: 1em 0; }
+.ie-tabs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ie-tabs label { padding: 0.5em 1em; border: 1px solid #9aa5bd; border-bottom: none; border-radius: 6px 6px 0 0; background: #eef1f7; color: #12233f; font-weight: 700; cursor: pointer; }
+.ie-tabs input:focus-visible + label { outline: 3px solid #1a56c4; outline-offset: -3px; }
+.ie-tab-panel { display: none; width: 100%; order: 10; padding: 1em; border: 1px solid #9aa5bd; }
+.ie-tabs input:nth-of-type(1):checked + label, .ie-tabs input:nth-of-type(2):checked + label, .ie-tabs input:nth-of-type(3):checked + label { background: #4b5160; border-color: #4b5160; color: #ffffff; }
+.ie-tabs input:nth-of-type(1):checked ~ .ie-tab-panel:nth-of-type(1) { display: block; }
+.ie-tabs input:nth-of-type(2):checked ~ .ie-tab-panel:nth-of-type(2) { display: block; }
+.ie-tabs input:nth-of-type(3):checked ~ .ie-tab-panel:nth-of-type(3) { display: block; }
+
+.ie-tip { position: relative; border-bottom: 2px dotted #3b88ff; cursor: help; }
+.ie-tip-text { display: none; position: absolute; left: 0; top: 100%; z-index: 5; width: 16em; max-width: 80vw; padding: 0.5em 0.75em; border-radius: 6px; background: #4b5160; color: #ffffff; font-size: 1em; line-height: 1.4; font-weight: 400; }
+.ie-tip:hover .ie-tip-text, .ie-tip:focus .ie-tip-text, .ie-tip:focus-within .ie-tip-text { display: block; }
+.ie-tip:focus-visible { outline: 3px solid #1a56c4; outline-offset: 2px; }
 @end
 
 @onload
@@ -308,6 +348,36 @@ hr {
     var l = document.createElement("link");
     l.rel = rel; l.type = "image/png"; l.href = icon;
     document.head.appendChild(l);
+  });
+})();
+
+/* Chart colours: LiaScript draws table charts with a fixed purple-blue palette and has no colour option.
+   Add the Shoptet palette to every chart option: the exact brand colours (dark grey first, then orange, blue, green). Bright colours have low contrast on
+   white, so bars show their values as labels and pie slices are separated by white borders. If LiaScript changes, the charts fall back to their default colours. */
+(function () {
+  var COLORS = ["#4b5160", "#ffbe0e", "#3b88ff", "#00db33"];
+  var SLICE_BORDER = { borderColor: "#ffffff", borderWidth: 2 };
+  customElements.whenDefined("lia-chart").then(function (Chart) {
+    var original = Chart.prototype.translateTexts;
+    if (typeof original !== "function") return;
+    Chart.prototype.translateTexts = function () {
+      var option = original.apply(this, arguments);
+      if (option && typeof option === "object") {
+        if (!option.color) option.color = COLORS;
+        (option.series || []).forEach(function (s) {
+          if (!s) return;
+          if (s.type === "pie" && !s.itemStyle) s.itemStyle = SLICE_BORDER;
+          if (s.type === "bar") s.label = { show: true, position: "top", color: "#1d1e24", fontWeight: "bold" };
+          if (s.type === "line") {
+            if (!s.lineStyle) s.lineStyle = { width: 4 };
+            if (s.symbolSize === undefined) s.symbolSize = 10;
+            if (!s.label) s.label = { show: true, position: "top", color: "#1d1e24", fontWeight: "bold" };
+          }
+        });
+      }
+      return option;
+    };
+    document.querySelectorAll("lia-chart").forEach(function (el) { if (el.updateChart) el.updateChart(); });
   });
 })();
 @end
@@ -877,3 +947,94 @@ Objednávka se nastaví do stavu **Cancelled**. Její položky [[ (se vrátí na
 - Stav *Cancelled* **vrací položky na sklad** a přesun objednávky zpět je **znovu nevyskladní**.
 
 ***********************************************************
+
+
+## Galerie stylů
+
+> **Galerie stylů.** Ukázkový obsah interaktivních prvků, které kurz zatím nepoužívá. Stylují se tady; před spuštěním kurzu tuto stránku odstraňte.
+
+### Interaktivní prvky
+
+Otočná karta
+------------
+
+Kliknutím nebo mezerníkem kartu otočíte.
+
+@flipcard(Co je zdroj?,Místo, kde lze tvrzení znovu ověřit.)
+
+@flipcard(Co je zastaralý článek?,Článek, který už neodpovídá produktu.)
+
+Záložky
+-------
+
+@tabs(@uid,Přehled,Kroky,Poznámky,Přehled ukázkového tématu jednou větou.,Tři krátké kroky k ukázkovému tématu.,Poznámka k jedné časté chybě.)
+
+Druhá skupina na stejné stránce musí fungovat nezávisle:
+
+@tabs(@uid,Příčina,Oprava,Kontrola,Proč ukázkový problém vzniká.,Jak ukázkový problém opravit.,Jak ověřit, že oprava zabrala.)
+
+Nápověda po najetí myší
+-----------------------
+
+Dobrý článek drží každý @tip(pojem ze slovníku,Krátké vysvětlení slova, které čtenář nemusí znát.) u jednoho jasného významu. Každý @tip(zdroj,Místo, kde lze tvrzení znovu ověřit.) by měl být v textu pojmenován.
+
+Výlučná harmonika
+-----------------
+
+Tři položky sdílejí jedno jméno, takže otevření jedné ostatní zavře.
+
+<details name="gallery-faq">
+<summary>Jak dlouhý má být nadpis?</summary>
+
+Dost krátký na rychlé přečtení a dost konkrétní, aby se články daly rozlišit.
+
+</details>
+
+<details name="gallery-faq">
+<summary>Kam patří odpověď?</summary>
+
+Do prvního odstavce, před jakékoli pozadí.
+
+</details>
+
+<details name="gallery-faq">
+<summary>Kdy je článek zastaralý?</summary>
+
+Když ho čtenář může následovat a produkt se už nechová tak, jak je napsáno.
+
+</details>
+
+Grafy z tabulek
+---------------
+
+<!-- data-type="barchart" data-title="Ukázkový počet zkontrolovaných článků za měsíc" data-xlabel="Měsíc" data-ylabel="Články" -->
+| Měsíc | Články |
+| ----- | ------ |
+| Led   | 12     |
+| Úno   | 18     |
+| Bře   | 9      |
+| Dub   | 15     |
+
+<!-- data-type="piechart" data-transpose="true" data-title="Ukázková hlášení čtenářů podle důvodu" -->
+| Důvod     | Hlášení |
+| --------- | ------- |
+| Chyba     | 14      |
+| Nejasnost | 22      |
+| Chybí     | 8       |
+| Zastaralé | 16      |
+
+
+### Video s textovým popisem
+
+> **Testovací stránka.** Ukázkové video z veřejného demo účtu Cloudinary s textovým popisem pod ním. Před spuštěním kurzu tuto stránku odstraňte.
+
+!?[Ukázkové video se psem](https://res.cloudinary.com/demo/video/upload/dog.mp4)
+
+<details>
+<summary>Textový popis videa</summary>
+
+Toto je testovací popis ukázkového videa. Video je dlouhé 13 sekund a na obrazovce se v něm nezobrazuje žádný text.
+
+Detailní záběr na malého psa s bílou, hnědou a světle hnědou srstí. Pes sedí na zeleném koberci a dívá se přímo vzhůru do kamery. Po chvíli nakloní hlavu na jednu stranu a v tom postoji vydrží do konce záběru.
+
+</details>

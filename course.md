@@ -13,6 +13,18 @@ comment:  Test course: three feature pages (discount coupons, delivery notes,
           order processing) converted from plain markdown, each with one
           knowledge check.
 
+@flipcard
+<label class="ie-flip"><input type="checkbox"><span class="ie-flip-in"><span class="ie-flip-face ie-flip-front">@0</span><span class="ie-flip-face ie-flip-back">@1</span></span></label>
+@end
+
+@tabs
+<div class="ie-tabs"><input type="radio" name="tabs-@0" id="tabs-@0-a" checked><label for="tabs-@0-a">@1</label><input type="radio" name="tabs-@0" id="tabs-@0-b"><label for="tabs-@0-b">@2</label><input type="radio" name="tabs-@0" id="tabs-@0-c"><label for="tabs-@0-c">@3</label><div class="ie-tab-panel">@4</div><div class="ie-tab-panel">@5</div><div class="ie-tab-panel">@6</div></div>
+@end
+
+@tip
+<span class="ie-tip" tabindex="0">@0<span class="ie-tip-text" role="tooltip">@1</span></span>
+@end
+
 @style
 /* Site build: no in-course language switcher */
 #lia-btn-translations, #lia-submenu-translations { display: none !important; }
@@ -298,6 +310,34 @@ hr {
   border: 0; height: 14px; margin: 2rem 0 1rem;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='74' height='14' viewBox='0 0 74 14'><rect width='14' height='14' fill='%23FFBE0E'/><rect x='20' width='14' height='14' fill='%2300DB33'/><rect x='40' width='14' height='14' fill='%233B88FF'/></svg>") no-repeat left center;
 }
+
+/* Interactive elements (style gallery). Sizes are in em so they follow the text size setting. */
+.ie-flip { display: block; position: relative; max-width: 22em; margin: 1em 0; cursor: pointer; perspective: 800px; }
+.ie-flip input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+.ie-flip-in { display: grid; min-height: 8em; transition: transform 0.5s; transform-style: preserve-3d; }
+.ie-flip-face { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 1em; text-align: center; border: 2px solid #3b88ff; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ie-flip-front { background: #e8f0ff; color: #12233f; font-weight: 700; }
+.ie-flip-back { background: #eef0f3; color: #1d1e24; border-color: #4b5160; transform: rotateY(180deg); }
+.ie-flip input:checked + .ie-flip-in { transform: rotateY(180deg); }
+.ie-flip input:focus-visible + .ie-flip-in { outline: 3px solid #1a56c4; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ie-flip-in { transition: none; }
+}
+
+.ie-tabs { display: flex; flex-wrap: wrap; margin: 1em 0; }
+.ie-tabs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ie-tabs label { padding: 0.5em 1em; border: 1px solid #9aa5bd; border-bottom: none; border-radius: 6px 6px 0 0; background: #eef1f7; color: #12233f; font-weight: 700; cursor: pointer; }
+.ie-tabs input:focus-visible + label { outline: 3px solid #1a56c4; outline-offset: -3px; }
+.ie-tab-panel { display: none; width: 100%; order: 10; padding: 1em; border: 1px solid #9aa5bd; }
+.ie-tabs input:nth-of-type(1):checked + label, .ie-tabs input:nth-of-type(2):checked + label, .ie-tabs input:nth-of-type(3):checked + label { background: #4b5160; border-color: #4b5160; color: #ffffff; }
+.ie-tabs input:nth-of-type(1):checked ~ .ie-tab-panel:nth-of-type(1) { display: block; }
+.ie-tabs input:nth-of-type(2):checked ~ .ie-tab-panel:nth-of-type(2) { display: block; }
+.ie-tabs input:nth-of-type(3):checked ~ .ie-tab-panel:nth-of-type(3) { display: block; }
+
+.ie-tip { position: relative; border-bottom: 2px dotted #3b88ff; cursor: help; }
+.ie-tip-text { display: none; position: absolute; left: 0; top: 100%; z-index: 5; width: 16em; max-width: 80vw; padding: 0.5em 0.75em; border-radius: 6px; background: #4b5160; color: #ffffff; font-size: 1em; line-height: 1.4; font-weight: 400; }
+.ie-tip:hover .ie-tip-text, .ie-tip:focus .ie-tip-text, .ie-tip:focus-within .ie-tip-text { display: block; }
+.ie-tip:focus-visible { outline: 3px solid #1a56c4; outline-offset: 2px; }
 @end
 
 @onload
@@ -308,6 +348,36 @@ hr {
     var l = document.createElement("link");
     l.rel = rel; l.type = "image/png"; l.href = icon;
     document.head.appendChild(l);
+  });
+})();
+
+/* Chart colours: LiaScript draws table charts with a fixed purple-blue palette and has no colour option.
+   Add the Shoptet palette to every chart option: the exact brand colours (dark grey first, then orange, blue, green). Bright colours have low contrast on
+   white, so bars show their values as labels and pie slices are separated by white borders. If LiaScript changes, the charts fall back to their default colours. */
+(function () {
+  var COLORS = ["#4b5160", "#ffbe0e", "#3b88ff", "#00db33"];
+  var SLICE_BORDER = { borderColor: "#ffffff", borderWidth: 2 };
+  customElements.whenDefined("lia-chart").then(function (Chart) {
+    var original = Chart.prototype.translateTexts;
+    if (typeof original !== "function") return;
+    Chart.prototype.translateTexts = function () {
+      var option = original.apply(this, arguments);
+      if (option && typeof option === "object") {
+        if (!option.color) option.color = COLORS;
+        (option.series || []).forEach(function (s) {
+          if (!s) return;
+          if (s.type === "pie" && !s.itemStyle) s.itemStyle = SLICE_BORDER;
+          if (s.type === "bar") s.label = { show: true, position: "top", color: "#1d1e24", fontWeight: "bold" };
+          if (s.type === "line") {
+            if (!s.lineStyle) s.lineStyle = { width: 4 };
+            if (s.symbolSize === undefined) s.symbolSize = 10;
+            if (!s.label) s.label = { show: true, position: "top", color: "#1d1e24", fontWeight: "bold" };
+          }
+        });
+      }
+      return option;
+    };
+    document.querySelectorAll("lia-chart").forEach(function (el) { if (el.updateChart) el.updateChart(); });
   });
 })();
 @end
@@ -878,3 +948,94 @@ An order is set to the **Cancelled** status. Its items [[ (return to stock) | st
 - *Cancelled* **returns items to stock**, and moving the order back **does not** take them out again.
 
 ***********************************************************
+
+
+## Style gallery
+
+> **Style gallery.** Sample content for the interactive elements this course does not use yet. Style them here; remove this page before the course goes live.
+
+### Interactive elements
+
+Flip card
+---------
+
+Click or press Space on a card to turn it.
+
+@flipcard(What is a source?,The place where a statement can be checked again.)
+
+@flipcard(What is a stale article?,An article that no longer matches the product.)
+
+Tabs
+----
+
+@tabs(@uid,Overview,Steps,Notes,An overview of the sample topic in one sentence.,Three short steps for the sample topic.,A note about one common mistake.)
+
+A second group on the same page must work independently:
+
+@tabs(@uid,Cause,Fix,Check,Why the sample problem happens.,How to fix the sample problem.,How to check that the fix worked.)
+
+Tooltip
+-------
+
+A good article keeps every @tip(glossary term,A short explanation of a word the reader may not know.) to one clear meaning. Each @tip(source,The place where a statement can be checked again.) should be named in the text.
+
+Exclusive accordion
+-------------------
+
+The three items share one name, so opening one closes the others.
+
+<details name="gallery-faq">
+<summary>How long should a title be?</summary>
+
+Short enough to read at a glance and specific enough to tell articles apart.
+
+</details>
+
+<details name="gallery-faq">
+<summary>Where does the answer go?</summary>
+
+In the first paragraph, before any background.
+
+</details>
+
+<details name="gallery-faq">
+<summary>When is an article stale?</summary>
+
+When a reader can follow it and the product no longer behaves as written.
+
+</details>
+
+Charts from tables
+------------------
+
+<!-- data-type="barchart" data-title="Sample articles checked per month" data-xlabel="Month" data-ylabel="Articles" -->
+| Month | Articles |
+| ----- | -------- |
+| Jan   | 12       |
+| Feb   | 18       |
+| Mar   | 9        |
+| Apr   | 15       |
+
+<!-- data-type="piechart" data-transpose="true" data-title="Sample reader reports by reason" -->
+| Reason      | Reports |
+| ----------- | ------- |
+| Wrong       | 14      |
+| Unclear     | 22      |
+| Missing     | 8       |
+| Out of date | 16      |
+
+
+### Video with text description
+
+> **Test page.** A sample video from Cloudinary's public demo account, with its text description underneath. Remove this page before the course goes live.
+
+!?[Sample video of a dog](https://res.cloudinary.com/demo/video/upload/dog.mp4)
+
+<details>
+<summary>Text description of the video</summary>
+
+This is a test description for a sample video. The video is 13 seconds long and has no text on screen.
+
+A close-up of a small dog with a white, brown and tan coat. The dog sits on green carpet and looks straight up at the camera. After a moment it tilts its head to one side and holds that pose until the end of the clip.
+
+</details>
